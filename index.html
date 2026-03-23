@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ハングルマスター</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#0d0d0d;--card:#1a1a1a;--red:#e63946;--blue:#4361ee;--green:#27ae60;--white:#f1f1f1;--gray:#444;--ok:#2ecc71;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--white);font-family:'Noto Sans JP','Noto Sans KR',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:20px 20px 60px;}
+.badge{position:fixed;top:14px;right:14px;background:var(--red);color:#fff;font-size:.7rem;font-weight:700;padding:4px 10px;border-radius:20px;letter-spacing:1px;opacity:.85;z-index:999;}
+/* SCREENS */
+.screen{display:none;flex-direction:column;align-items:center;gap:26px;max-width:680px;width:100%;padding-top:28px;}
+.screen.active{display:flex;}
+/* BUTTONS */
+.btn{padding:14px 22px;border:none;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Noto Sans JP',sans-serif;letter-spacing:1px;}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.15);}
+.btn:active{transform:translateY(0);}
+.btn-r{background:var(--red);color:#fff;flex:1;min-width:140px;}
+.btn-g{background:var(--green);color:#fff;flex:1;min-width:140px;}
+.btn-b{background:var(--blue);color:#fff;flex:1;min-width:140px;}
+.btn-sec{background:var(--card);color:var(--white);border:2px solid var(--gray);flex:1;min-width:110px;}
+.btn-sec.active{border-color:var(--red);color:var(--red);}
+.btn-out{background:transparent;color:var(--white);border:2px solid var(--white);flex:1;min-width:130px;}
+.btn-ghost{background:transparent;color:#888;border:1px solid #444;padding:8px 14px;border-radius:8px;font-size:.82rem;cursor:pointer;font-family:'Noto Sans JP',sans-serif;transition:all .2s;}
+.btn-ghost:hover{color:var(--white);border-color:var(--white);}
+.btn-ghost.red{color:var(--red);border-color:var(--red);}
+.btn-ghost.red:hover{background:var(--red);color:#fff;}
+.grp{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:100%;}
+.divider{width:100%;height:1px;background:var(--gray);opacity:.4;}
+.lbl{font-size:.78rem;color:#888;letter-spacing:2px;text-transform:uppercase;text-align:center;}
+/* SPEAK */
+.spk{background:transparent;border:2px solid var(--red);color:var(--red);border-radius:50px;padding:8px 18px;font-size:.9rem;font-weight:700;cursor:pointer;margin-top:12px;font-family:'Noto Sans JP',sans-serif;transition:all .2s;display:inline-flex;align-items:center;gap:6px;}
+.spk:hover{background:var(--red);color:#fff;transform:scale(1.05);}
+.spk.on{background:var(--red);color:#fff;animation:pulse .6s infinite alternate;}
+@keyframes pulse{from{opacity:1;transform:scale(1)}to{opacity:.7;transform:scale(1.06)}}
+/* HOME TITLE */
+.title-wrap{text-align:center;}
+.title-wrap .big{font-size:5rem;font-weight:900;color:var(--red);line-height:1;text-shadow:0 0 30px rgba(230,57,70,.5);display:block;}
+.title-wrap h1{font-size:2rem;font-weight:900;letter-spacing:3px;margin-top:8px;}
+.title-wrap p{font-size:.88rem;color:#888;margin-top:5px;}
+/* STUDY TABLE */
+.tbl-wrap{overflow-x:auto;width:100%;}
+.ctbl{border-collapse:collapse;min-width:500px;width:100%;}
+.ctbl th{background:#1e1e1e;color:var(--red);font-size:.95rem;font-weight:900;padding:9px 6px;text-align:center;border:1px solid #333;font-family:'Noto Sans KR',sans-serif;min-width:42px;}
+.ctbl th .s{display:block;font-size:.58rem;color:#666;font-weight:400;margin-top:2px;font-family:'Noto Sans JP',sans-serif;}
+.ctbl td{background:var(--card);color:var(--white);font-size:1.25rem;font-weight:700;font-family:'Noto Sans KR',sans-serif;padding:9px 5px;text-align:center;border:1px solid #2a2a2a;cursor:pointer;transition:all .15s;min-width:42px;}
+.ctbl td:hover{background:#2c2c2c;color:var(--red);transform:scale(1.1);}
+.ctbl td.sel{background:var(--red);color:#fff;}
+.ctbl .rh{background:#1e1e1e;color:var(--red);font-size:.95rem;font-weight:900;font-family:'Noto Sans KR',sans-serif;cursor:default;}
+.ctbl .rh:hover{transform:none;background:#1e1e1e;color:var(--red);}
+/* DETAIL */
+.detail{background:var(--card);border:2px solid #333;border-radius:20px;padding:28px;width:100%;text-align:center;display:none;}
+.detail.show{display:block;}
+.det-char{font-size:5rem;font-weight:900;color:var(--white);font-family:'Noto Sans KR',sans-serif;line-height:1;}
+.det-formula{font-size:1.3rem;color:#888;margin:10px 0 4px;font-family:'Noto Sans KR',sans-serif;}
+.det-formula span{color:var(--red);font-weight:700;}
+.det-read{font-size:1.2rem;font-weight:700;color:var(--white);margin-top:6px;}
+.det-rom{font-size:.88rem;color:#888;margin-top:3px;}
+/* FLASHCARD */
+.fc-wrap{perspective:1000px;width:100%;height:210px;cursor:pointer;}
+.fc{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .5s ease;}
+.fc.flip{transform:rotateY(180deg);}
+.fc-f,.fc-b{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;}
+.fc-f{background:var(--card);border:2px solid #333;}
+.fc-b{background:#1a1a2e;border:2px solid var(--red);transform:rotateY(180deg);}
+.fc-char{font-size:5.5rem;font-weight:900;font-family:'Noto Sans KR',sans-serif;color:var(--white);line-height:1;}
+.fc-hint{font-size:.78rem;color:#555;letter-spacing:1px;}
+.fc-read{font-size:2rem;font-weight:700;color:var(--white);}
+.fc-rom{font-size:.95rem;color:#888;}
+.fc-form{font-size:.88rem;color:#666;font-family:'Noto Sans KR',sans-serif;}
+.fc-ctrl{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:12px;flex-wrap:wrap;}
+.fc-cnt{font-size:.82rem;color:#888;min-width:55px;text-align:center;}
+/* QUIZ */
+.qhdr{display:flex;justify-content:space-between;align-items:center;width:100%;}
+.qnum{font-size:.88rem;color:#888;font-weight:700;}
+.qscr{font-size:.88rem;color:var(--red);font-weight:700;}
+.qscr.b{color:var(--blue);}
+.pbwrap{width:100%;height:6px;background:var(--gray);border-radius:99px;overflow:hidden;}
+.pb{height:100%;background:var(--red);border-radius:99px;transition:width .4s;width:0%;}
+.pb.b{background:var(--blue);}
+.qcard{background:var(--card);border-radius:24px;padding:46px 36px;text-align:center;width:100%;border:2px solid #222;transition:all .3s;}
+.qhint{font-size:.73rem;color:#666;letter-spacing:2px;margin-bottom:14px;text-transform:uppercase;}
+.qtext{font-size:5.5rem;font-weight:900;line-height:1;color:var(--white);font-family:'Noto Sans KR',sans-serif;}
+.qtext.sm{font-size:2.8rem;line-height:1.3;}
+.qtext.md{font-size:3.2rem;}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px;width:100%;}
+.cbtn{background:var(--card);border:2px solid #333;color:var(--white);border-radius:14px;padding:18px 8px;font-size:1rem;font-weight:700;cursor:pointer;transition:all .18s;font-family:'Noto Sans JP','Noto Sans KR',sans-serif;line-height:1.4;}
+.cbtn.lg{font-size:1.55rem;}
+.cbtn .sub{display:block;font-size:.72rem;color:#888;margin-top:4px;font-family:'Noto Sans JP',sans-serif;}
+.cbtn:hover:not(:disabled){border-color:var(--red);color:var(--red);transform:translateY(-2px);}
+.cbtn.bh:hover:not(:disabled){border-color:var(--blue);color:var(--blue);}
+.cbtn.ok{border-color:var(--ok);background:rgba(46,204,113,.15);color:var(--ok);}
+.cbtn.ng{border-color:var(--red);background:rgba(230,57,70,.15);color:var(--red);}
+.cbtn:disabled{cursor:default;}
+.fb{font-size:1.05rem;font-weight:700;min-height:26px;text-align:center;transition:all .3s;}
+.fb.ok{color:var(--ok);}
+.fb.ng{color:var(--red);}
+.nxtbtn{background:var(--red);color:#fff;padding:15px 44px;border:none;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;display:none;font-family:'Noto Sans JP',sans-serif;transition:all .2s;}
+.nxtbtn.b{background:var(--blue);}
+.nxtbtn:hover{filter:brightness(1.15);transform:translateY(-2px);}
+.catbadge{display:inline-block;font-size:.68rem;font-weight:700;padding:3px 10px;border-radius:20px;background:var(--blue);color:#fff;margin-bottom:8px;letter-spacing:1px;}
+/* RESULT */
+.rem{font-size:4rem;}
+.rsc{font-size:5rem;font-weight:900;color:var(--red);line-height:1;}
+.rsc span{font-size:1.8rem;color:#888;}
+.rsc.b{color:var(--blue);}
+.rmsg{font-size:1.15rem;font-weight:700;color:var(--white);line-height:1.6;}
+.rdet{font-size:.82rem;color:#666;}
+/* ANIM */
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+@keyframes glow{0%{box-shadow:0 0 0 rgba(46,204,113,0)}50%{box-shadow:0 0 24px rgba(46,204,113,.4)}100%{box-shadow:0 0 0 rgba(46,204,113,0)}}
+@keyframes glowB{0%{box-shadow:0 0 0 rgba(67,97,238,0)}50%{box-shadow:0 0 24px rgba(67,97,238,.5)}100%{box-shadow:0 0 0 rgba(67,97,238,0)}}
+.shake{animation:shake .4s ease;}
+.glow{animation:glow .6s ease;}
+.glowB{animation:glowB .6s ease;}
+@media(max-width:480px){
+  .qtext{font-size:3.8rem;}.qtext.sm{font-size:2rem;}.qtext.md{font-size:2.4rem;}
+  .cbtn{font-size:.88rem;padding:14px 6px;}.cbtn.lg{font-size:1.2rem;}
+  .title-wrap .big{font-size:3.8rem;}.title-wrap h1{font-size:1.6rem;}
+  .fc-char{font-size:3.8rem;}
+}
+h3.sec{font-size:1rem;font-weight:700;color:var(--red);margin-bottom:12px;letter-spacing:1px;}
+</style>
+</head>
+<body>
+<div class="badge">配信用</div>
+
+<!-- HOME -->
+<div id="p-home" class="screen active">
+  <div class="title-wrap">
+    <span class="big">한글</span>
+    <h1>ハングルマスター</h1>
+    <p>ハングル・単語・挨拶をまとめて学べる</p>
+  </div>
+  <div class="divider"></div>
+  <div class="lbl">📖 まず覚える</div>
+  <div class="grp"><button class="btn btn-g" onclick="gotoStudy()">📖 勉強モードで始める</button></div>
+  <div class="divider"></div>
+  <div class="lbl">🔤 ハングルクイズ</div>
+  <div class="grp" id="rng-grp">
+    <button class="btn btn-sec active" data-r="vowels" onclick="selRng(this)">母音のみ</button>
+    <button class="btn btn-sec" data-r="consonants" onclick="selRng(this)">子音のみ</button>
+    <button class="btn btn-sec" data-r="all" onclick="selRng(this)">全部まとめて</button>
+  </div>
+  <div class="grp">
+    <button class="btn btn-r" onclick="startHQ('h2r')">ハングル → 読み方</button>
+    <button class="btn btn-r" onclick="startHQ('r2h')">読み方 → ハングル</button>
+  </div>
+  <div class="divider"></div>
+  <div class="lbl">📝 単語・挨拶クイズ</div>
+  <div class="grp"><button class="btn btn-b" onclick="startWQ()">📝 単語クイズに挑戦（50語）</button></div>
+</div>
+
+<!-- STUDY -->
+<div id="p-study" class="screen">
+  <div style="display:flex;justify-content:space-between;align-items:center;width:100%;">
+    <h2 style="font-size:1.3rem;font-weight:900;">📖 勉強モード</h2>
+    <button class="btn-ghost" onclick="go('p-home')">← ホームに戻る</button>
+  </div>
+  <div style="width:100%;">
+    <h3 class="sec">🔤 子音 × 母音 組み合わせ表</h3>
+    <p style="font-size:.78rem;color:#666;margin-bottom:10px;">文字をタップすると詳細が表示されます</p>
+    <div class="tbl-wrap"><table class="ctbl" id="ctbl"></table></div>
+  </div>
+  <div class="detail" id="det">
+    <div class="det-char" id="det-char"></div>
+    <div class="det-formula" id="det-form"></div>
+    <div class="det-read" id="det-read"></div>
+    <div class="det-rom" id="det-rom"></div>
+    <button class="spk" id="spk-det" onclick="spk(studyH,'spk-det')">🔊 発音を聞く</button>
+  </div>
+  <div class="divider"></div>
+  <div style="width:100%;">
+    <h3 class="sec">🃏 フラッシュカード</h3>
+    <p style="font-size:.78rem;color:#666;margin-bottom:12px;">カードをタップして裏返せます</p>
+    <div class="fc-wrap" onclick="flipFC()">
+      <div class="fc" id="fc">
+        <div class="fc-f">
+          <div class="fc-char" id="fc-char"></div>
+          <div class="fc-hint">タップして読み方を見る</div>
+        </div>
+        <div class="fc-b">
+          <div class="fc-read" id="fc-read"></div>
+          <div class="fc-rom"  id="fc-rom"></div>
+          <div class="fc-form" id="fc-form"></div>
+          <button class="spk" id="spk-fc" onclick="event.stopPropagation();spk(fcH,'spk-fc')">🔊 発音</button>
+        </div>
+      </div>
+    </div>
+    <div class="fc-ctrl">
+      <button class="btn btn-sec" style="min-width:70px;padding:9px 14px;" onclick="fcMove(-1)">← 前へ</button>
+      <span class="fc-cnt" id="fc-cnt">1/1</span>
+      <button class="btn btn-sec" style="min-width:70px;padding:9px 14px;" onclick="fcMove(1)">次へ →</button>
+    </div>
+    <div style="margin-top:11px;display:flex;gap:9px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn-ghost" onclick="fcRng('vowels')">母音のみ</button>
+      <button class="btn-ghost" onclick="fcRng('consonants')">子音のみ</button>
+      <button class="btn-ghost" onclick="fcRng('all')">全部</button>
+      <button class="btn-ghost red" onclick="fcShuffle()">シャッフル 🔀</button>
+    </div>
+  </div>
+  <div><button class="btn btn-r" onclick="go('p-home')">🎮 クイズに挑戦する</button></div>
+</div>
+
+<!-- HANGUL QUIZ -->
+<div id="p-hq" class="screen">
+  <div class="qhdr" style="width:100%;"><div class="qnum" id="hq-num">1/10</div><div class="qscr" id="hq-scr">スコア: 0</div></div>
+  <div class="pbwrap" style="width:100%;"><div class="pb" id="hq-pb"></div></div>
+  <div class="qcard" id="hq-card" style="width:100%;">
+    <div class="qhint" id="hq-hint"></div>
+    <div class="qtext" id="hq-text"></div>
+    <button class="spk" id="spk-hq" onclick="spk(hqH,'spk-hq')">🔊 発音を聞く</button>
+  </div>
+  <div class="cgrid" id="hq-grid" style="width:100%;"></div>
+  <div class="fb" id="hq-fb"></div>
+  <button class="nxtbtn" id="hq-next" onclick="hqNext()">次の問題 →</button>
+</div>
+
+<!-- HANGUL RESULT -->
+<div id="p-hr" class="screen" style="text-align:center;">
+  <div class="rem" id="hr-em"></div>
+  <div class="rsc" id="hr-sc"></div>
+  <div class="rmsg" id="hr-msg"></div>
+  <div class="rdet" id="hr-det"></div>
+  <div class="grp" style="margin-top:10px;">
+    <button class="btn btn-r" onclick="startHQ(hqMode)">もう一度 🔄</button>
+    <button class="btn btn-g" onclick="gotoStudy()">📖 勉強に戻る</button>
+    <button class="btn btn-out" onclick="go('p-home')">ホーム 🏠</button>
+  </div>
+</div>
+
+<!-- WORD QUIZ -->
+<div id="p-wq" class="screen">
+  <div class="qhdr" style="width:100%;"><div class="qnum" id="wq-num">1/10</div><div class="qscr b" id="wq-scr">スコア: 0</div></div>
+  <div class="pbwrap" style="width:100%;"><div class="pb b" id="wq-pb"></div></div>
+  <div class="qcard" id="wq-card" style="width:100%;">
+    <div class="qhint">この単語・フレーズの意味は？</div>
+    <div class="catbadge" id="wq-cat"></div>
+    <div class="qtext sm" id="wq-text"></div>
+    <div style="font-size:.82rem;color:#666;margin-top:6px;" id="wq-rom"></div>
+    <button class="spk" id="spk-wq" onclick="spk(wqH,'spk-wq')">🔊 発音を聞く</button>
+  </div>
+  <div class="cgrid" id="wq-grid" style="width:100%;"></div>
+  <div class="fb" id="wq-fb"></div>
+  <button class="nxtbtn b" id="wq-next" onclick="wqNext()">次の問題 →</button>
+</div>
+
+<!-- WORD RESULT -->
+<div id="p-wr" class="screen" style="text-align:center;">
+  <div class="rem" id="wr-em"></div>
+  <div class="rsc b" id="wr-sc"></div>
+  <div class="rmsg" id="wr-msg"></div>
+  <div class="rdet" id="wr-det"></div>
+  <div class="grp" style="margin-top:10px;">
+    <button class="btn btn-b" onclick="startWQ()">もう一度 🔄</button>
+    <button class="btn btn-r" onclick="startHQ('h2r')">🔤 ハングルクイズ</button>
+    <button class="btn btn-out" onclick="go('p-home')">ホーム 🏠</button>
+  </div>
+</div>
+
+<script>
+// ── SCREEN ──
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function gotoStudy(){go('p-study');buildTbl();fcRng('vowels');}
+
+// ── HANGUL DATA ──
+const CONS=[
+  {j:'ㄱ',r:'k/g', rd:'カ行',    ci:0 },{j:'ㄴ',r:'n',   rd:'ナ行',    ci:2 },
+  {j:'ㄷ',r:'t/d', rd:'タ行',    ci:3 },{j:'ㄹ',r:'r/l', rd:'ラ行',    ci:5 },
+  {j:'ㅁ',r:'m',   rd:'マ行',    ci:6 },{j:'ㅂ',r:'b/p', rd:'バ行',    ci:7 },
+  {j:'ㅅ',r:'s',   rd:'サ行',    ci:9 },{j:'ㅇ',r:'-/ng',rd:'ア行',    ci:11},
+  {j:'ㅈ',r:'j',   rd:'ジャ行',  ci:12},{j:'ㅊ',r:'ch',  rd:'チャ行',  ci:14},
+  {j:'ㅋ',r:'k',   rd:'カ行(強)',ci:15},{j:'ㅌ',r:'t',   rd:'タ行(強)',ci:16},
+  {j:'ㅍ',r:'p',   rd:'パ行(強)',ci:17},{j:'ㅎ',r:'h',   rd:'ハ行',    ci:18},
+  {j:'ㄲ',r:'kk',  rd:'ッカ行',  ci:1 },{j:'ㄸ',r:'tt',  rd:'ッタ行',  ci:4 },
+  {j:'ㅃ',r:'pp',  rd:'ッパ行',  ci:8 },{j:'ㅆ',r:'ss',  rd:'ッサ行',  ci:10},
+  {j:'ㅉ',r:'jj',  rd:'ッジャ行',ci:13},
+];
+const VOWS=[
+  {j:'ㅏ',r:'a',  rd:'ア', ji:0 },{j:'ㅣ',r:'i',  rd:'イ', ji:20},
+  {j:'ㅜ',r:'u',  rd:'ウ', ji:13},{j:'ㅔ',r:'e',  rd:'エ', ji:5 },
+  {j:'ㅗ',r:'o',  rd:'オ', ji:8 },{j:'ㅑ',r:'ya', rd:'ヤ', ji:2 },
+  {j:'ㅕ',r:'yeo',rd:'ヨ', ji:6 },{j:'ㅠ',r:'yu', rd:'ユ', ji:17},
+  {j:'ㅖ',r:'ye', rd:'イェ',ji:7 },{j:'ㅛ',r:'yo', rd:'ヨ', ji:12},
+];
+function syl(ci,ji){return String.fromCharCode(0xAC00+(ci*21+ji)*28);}
+
+// ── COMBINATION TABLE ──
+function buildTbl(){
+  const t=document.getElementById('ctbl');
+  let h='<tr><th><span class="s">子音＼母音</span></th>';
+  VOWS.forEach(v=>{h+=`<th>${v.j}<span class="s">${v.rd}</span></th>`;});
+  h+='</tr>';
+  CONS.forEach(c=>{
+    h+=`<tr><td class="rh">${c.j}<span class="s">${c.r}</span></td>`;
+    VOWS.forEach(v=>{
+      const ch=syl(c.ci,v.ji),rd=c.rd.replace('行','')+v.rd;
+      h+=`<td onclick="selCell(this,'${ch}','${c.j}','${v.j}','${c.r}${v.r}','${rd}')">${ch}</td>`;
+    });
+    h+='</tr>';
+  });
+  t.innerHTML=h;
+}
+let studyH='';
+function selCell(el,ch,cj,vj,rom,rd){
+  document.querySelectorAll('.ctbl td:not(.rh)').forEach(x=>x.classList.remove('sel'));
+  el.classList.add('sel');studyH=ch;
+  document.getElementById('det-char').textContent=ch;
+  document.getElementById('det-form').innerHTML=`<span>${cj}</span> + <span>${vj}</span> = <span>${ch}</span>`;
+  document.getElementById('det-read').textContent=rd;
+  document.getElementById('det-rom').textContent='('+rom+')';
+  document.getElementById('det').classList.add('show');
+  document.getElementById('spk-det').classList.remove('on');
+}
+
+// ── FLASHCARD ──
+let fcArr=[],fcIdx=0,fcFlip=false,fcH='';
+function rnd(a){return[...a].sort(()=>Math.random()-.5);}
+function fcRng(rng){
+  if(rng==='vowels')
+    fcArr=rnd(VOWS.map(v=>({ch:syl(11,v.ji),rd:v.rd,rom:v.r,fm:'ㅇ + '+v.j})));
+  else if(rng==='consonants')
+    fcArr=rnd(CONS.map(c=>({ch:syl(c.ci,0),rd:c.rd.replace('行','')+'ア',rom:c.r+'a',fm:c.j+' + ㅏ'})));
+  else{
+    fcArr=[];
+    CONS.forEach(c=>VOWS.forEach(v=>fcArr.push({ch:syl(c.ci,v.ji),rd:c.rd.replace('行','')+v.rd,rom:c.r+v.r,fm:c.j+' + '+v.j})));
+    fcArr=rnd(fcArr);
+  }
+  fcIdx=0;renderFC();
+}
+function fcShuffle(){fcArr=rnd(fcArr);fcIdx=0;renderFC();}
+function renderFC(){
+  if(!fcArr.length)return;
+  const x=fcArr[fcIdx];fcH=x.ch;
+  document.getElementById('fc-char').textContent=x.ch;
+  document.getElementById('fc-read').textContent=x.rd;
+  document.getElementById('fc-rom').textContent='('+x.rom+')';
+  document.getElementById('fc-form').textContent=x.fm;
+  document.getElementById('fc-cnt').textContent=(fcIdx+1)+' / '+fcArr.length;
+  fcFlip=false;document.getElementById('fc').classList.remove('flip');
+  document.getElementById('spk-fc').classList.remove('on');
+}
+function flipFC(){fcFlip=!fcFlip;document.getElementById('fc').classList.toggle('flip',fcFlip);}
+function fcMove(d){fcIdx=(fcIdx+d+fcArr.length)%fcArr.length;renderFC();}
+
+// ── TTS ──
+function spk(text,btnId){
+  if(!window.speechSynthesis||!text)return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='ko-KR';u.rate=0.85;u.pitch=1;
+  const vs=window.speechSynthesis.getVoices();
+  const kv=vs.find(v=>v.lang==='ko-KR'||v.lang.startsWith('ko'));
+  if(kv)u.voice=kv;
+  if(btnId){const b=document.getElementById(btnId);if(b){b.classList.add('on');u.onend=()=>b.classList.remove('on');}}
+  window.speechSynthesis.speak(u);
+}
+if(window.speechSynthesis)window.speechSynthesis.onvoiceschanged=()=>window.speechSynthesis.getVoices();
+
+// ── HANGUL QUIZ DATA ──
+const HV=[
+  {h:'아',rd:'ア',r:'a'},{h:'이',rd:'イ',r:'i'},{h:'우',rd:'ウ',r:'u'},
+  {h:'에',rd:'エ',r:'e'},{h:'오',rd:'オ',r:'o'},{h:'야',rd:'ヤ',r:'ya'},
+  {h:'여',rd:'ヨ',r:'yeo'},{h:'유',rd:'ユ',r:'yu'},{h:'예',rd:'イェ',r:'ye'},
+  {h:'요',rd:'ヨ',r:'yo'},{h:'애',rd:'エ',r:'ae'},{h:'외',rd:'ウェ',r:'oe'},
+  {h:'와',rd:'ワ',r:'wa'},{h:'워',rd:'ウォ',r:'wo'},{h:'위',rd:'ウィ',r:'wi'},
+  {h:'의',rd:'ウィ',r:'ui'},{h:'왜',rd:'ウェ',r:'wae'},{h:'웨',rd:'ウェ',r:'we'},{h:'으',rd:'ウ',r:'eu'},
+];
+const HC=[
+  {h:'가',rd:'カ/ガ',r:'ga'},{h:'나',rd:'ナ',r:'na'},{h:'다',rd:'タ/ダ',r:'da'},
+  {h:'라',rd:'ラ',r:'ra'},{h:'마',rd:'マ',r:'ma'},{h:'바',rd:'バ',r:'ba'},
+  {h:'사',rd:'サ',r:'sa'},{h:'자',rd:'チャ/ジャ',r:'ja'},{h:'차',rd:'チャ',r:'cha'},
+  {h:'카',rd:'カ',r:'ka'},{h:'타',rd:'タ',r:'ta'},{h:'파',rd:'パ',r:'pa'},
+  {h:'하',rd:'ハ',r:'ha'},{h:'까',rd:'ッカ',r:'kka'},{h:'따',rd:'ッタ',r:'tta'},
+  {h:'빠',rd:'ッパ',r:'ppa'},{h:'싸',rd:'ッサ',r:'ssa'},{h:'짜',rd:'ッチャ',r:'jja'},
+];
+const HA=[...HV,...HC];
+
+// ── HANGUL QUIZ STATE ──
+let hqMode='h2r',hqRng='vowels',hqQs=[],hqIdx=0,hqSc=0,hqH='';
+function selRng(btn){
+  document.querySelectorAll('#rng-grp .btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');hqRng=btn.dataset.r;
+}
+function getDS(){return hqRng==='vowels'?HV:hqRng==='consonants'?HC:HA;}
+function getChoices(q,mode){
+  const pool=getDS().filter(x=>mode==='h2r'?x.rd!==q.rd:x.h!==q.h);
+  return rnd([q,...rnd(pool).slice(0,3)]);
+}
+function startHQ(mode){
+  hqMode=mode;hqIdx=0;hqSc=0;
+  const ds=getDS();hqQs=rnd(ds).slice(0,Math.min(10,ds.length));
+  go('p-hq');renderHQ();
+}
+function renderHQ(){
+  const q=hqQs[hqIdx],tot=hqQs.length;
+  document.getElementById('hq-num').textContent=(hqIdx+1)+' / '+tot;
+  document.getElementById('hq-scr').textContent='スコア: '+hqSc;
+  document.getElementById('hq-pb').style.width=(hqIdx/tot*100)+'%';
+  document.getElementById('hq-fb').textContent='';
+  document.getElementById('hq-fb').className='fb';
+  document.getElementById('hq-next').style.display='none';
+  hqH=q.h;
+  document.getElementById('spk-hq').classList.remove('on');
+  if(hqMode==='h2r'){
+    document.getElementById('hq-hint').textContent='この文字の読み方は？';
+    document.getElementById('hq-text').textContent=q.h;
+    document.getElementById('hq-text').className='qtext';
+  }else{
+    document.getElementById('hq-hint').textContent='この読み方のハングルは？';
+    document.getElementById('hq-text').textContent=q.rd+' ('+q.r+')';
+    document.getElementById('hq-text').className='qtext md';
+  }
+  const ch=getChoices(q,hqMode),g=document.getElementById('hq-grid');
+  g.innerHTML='';
+  ch.forEach(c=>{
+    const b=document.createElement('button');
+    b.className='cbtn lg';
+    if(hqMode==='h2r'){b.innerHTML=c.rd+'<span class="sub">'+c.r+'</span>';b.dataset.v=c.rd;b.dataset.ok=q.rd;}
+    else{b.textContent=c.h;b.dataset.v=c.h;b.dataset.ok=q.h;}
+    b.onclick=()=>ansHQ(b,q);g.appendChild(b);
+  });
+}
+function ansHQ(btn,q){
+  document.querySelectorAll('#hq-grid .cbtn').forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.v===b.dataset.ok)b.classList.add('ok');
+  });
+  const correct=btn.dataset.v===btn.dataset.ok;
+  const card=document.getElementById('hq-card'),fb=document.getElementById('hq-fb');
+  if(correct){
+    btn.classList.add('ok');fb.textContent='✅ 正解！';fb.className='fb ok';hqSc++;
+    document.getElementById('hq-scr').textContent='スコア: '+hqSc;
+    card.classList.add('glow');setTimeout(()=>card.classList.remove('glow'),700);
+  }else{
+    btn.classList.add('ng');
+    fb.textContent=hqMode==='h2r'?'❌ 不正解！正解は「'+q.rd+'（'+q.r+'）」':'❌ 不正解！正解は「'+q.h+'」';
+    fb.className='fb ng';card.classList.add('shake');setTimeout(()=>card.classList.remove('shake'),500);
+  }
+  const nb=document.getElementById('hq-next');
+  nb.style.display='inline-block';
+  nb.textContent=hqIdx+1<hqQs.length?'次の問題 →':'結果を見る 🏆';
+}
+function hqNext(){hqIdx++;hqIdx>=hqQs.length?showHR():renderHQ();}
+function showHR(){
+  go('p-hr');const tot=hqQs.length;
+  document.getElementById('hr-sc').innerHTML=hqSc+'<span> / '+tot+'</span>';
+  const[em,msg]=scoreMsg(hqSc,tot);
+  document.getElementById('hr-em').textContent=em;
+  document.getElementById('hr-msg').textContent=msg;
+  document.getElementById('hr-det').textContent='モード: '+(hqMode==='h2r'?'ハングル→読み方':'読み方→ハングル')+'  |  範囲: '+(hqRng==='vowels'?'母音':hqRng==='consonants'?'子音':'全部');
+}
+
+// ── WORD QUIZ DATA ──
+const WD=[
+  {k:'안녕하세요',    m:'こんにちは',          r:'annyeonghaseyo',       cat:'挨拶'},
+  {k:'안녕',          m:'やあ／バイバイ',       r:'annyeong',             cat:'挨拶'},
+  {k:'감사합니다',    m:'ありがとうございます', r:'gamsahamnida',         cat:'挨拶'},
+  {k:'고마워요',      m:'ありがとう',           r:'gomawoyo',             cat:'挨拶'},
+  {k:'죄송합니다',    m:'申し訳ありません',     r:'joesonghamnida',       cat:'挨拶'},
+  {k:'미안해요',      m:'ごめんなさい',         r:'mianhaeyo',            cat:'挨拶'},
+  {k:'괜찮아요',      m:'大丈夫です',           r:'gwaenchanayo',         cat:'挨拶'},
+  {k:'네',            m:'はい',                 r:'ne',                   cat:'挨拶'},
+  {k:'아니요',        m:'いいえ',               r:'aniyo',                cat:'挨拶'},
+  {k:'안녕히 가세요', m:'さようなら（去る人に）',r:'annyeonghi gaseyo',   cat:'挨拶'},
+  {k:'안녕히 계세요', m:'さようなら（残る人に）',r:'annyeonghi gyeseyo',  cat:'挨拶'},
+  {k:'처음 뵙겠습니다',m:'はじめまして',        r:'cheoeum boepgesseumnida',cat:'挨拶'},
+  {k:'잘 부탁드립니다',m:'よろしくお願いします',r:'jal butakdeurimnida',  cat:'挨拶'},
+  {k:'반가워요',      m:'会えて嬉しいです',     r:'bangawoyo',            cat:'挨拶'},
+  {k:'잠깐만요',      m:'ちょっと待ってください',r:'jamkkanmanyo',         cat:'挨拶'},
+  {k:'모르겠어요',    m:'わかりません',         r:'moreugeseoyo',         cat:'挨拶'},
+  {k:'알겠어요',      m:'わかりました',         r:'algeseoyo',            cat:'挨拶'},
+  {k:'도와주세요',    m:'助けてください',       r:'dowajuseyo',           cat:'挨拶'},
+  {k:'화이팅',        m:'頑張って！',           r:'hwaiting',             cat:'挨拶'},
+  {k:'이름이 뭐예요?',m:'お名前は何ですか？',   r:'ireumi mwoyeyo',       cat:'挨拶'},
+  {k:'밥',            m:'ご飯',                 r:'bap',                  cat:'日常'},
+  {k:'물',            m:'水',                   r:'mul',                  cat:'日常'},
+  {k:'커피',          m:'コーヒー',             r:'keopi',                cat:'日常'},
+  {k:'맛있어요',      m:'美味しいです',         r:'masisseoyo',           cat:'日常'},
+  {k:'맛없어요',      m:'まずいです',           r:'maseopsseoyo',         cat:'日常'},
+  {k:'배고파요',      m:'お腹が空きました',     r:'baegopayo',            cat:'日常'},
+  {k:'배불러요',      m:'お腹がいっぱいです',   r:'baebulleoyo',          cat:'日常'},
+  {k:'주세요',        m:'ください',             r:'juseyo',               cat:'日常'},
+  {k:'얼마예요?',     m:'いくらですか？',       r:'eolmayeyo',            cat:'日常'},
+  {k:'화장실',        m:'トイレ',               r:'hwajangsil',           cat:'日常'},
+  {k:'편의점',        m:'コンビニ',             r:'pyeonuijeom',          cat:'日常'},
+  {k:'지하철',        m:'地下鉄',               r:'jihacheol',            cat:'日常'},
+  {k:'버스',          m:'バス',                 r:'beoseu',               cat:'日常'},
+  {k:'택시',          m:'タクシー',             r:'taeksi',               cat:'日常'},
+  {k:'공항',          m:'空港',                 r:'gonghang',             cat:'日常'},
+  {k:'어디예요?',     m:'どこですか？',         r:'eodiyeyo',             cat:'日常'},
+  {k:'좋아요',        m:'好きです／いいです',   r:'joayo',                cat:'表現'},
+  {k:'싫어요',        m:'嫌いです',             r:'sireoyo',              cat:'表現'},
+  {k:'예뻐요',        m:'可愛いです',           r:'yeppeoyo',             cat:'表現'},
+  {k:'귀여워요',      m:'キュートです',         r:'gwiyeowoyo',           cat:'表現'},
+  {k:'재미있어요',    m:'面白いです',           r:'jaemiisseoyo',         cat:'表現'},
+  {k:'재미없어요',    m:'つまらないです',       r:'jaemieopsseoyo',       cat:'表現'},
+  {k:'피곤해요',      m:'疲れました',           r:'pigonhaeyo',           cat:'表現'},
+  {k:'바빠요',        m:'忙しいです',           r:'bappayo',              cat:'表現'},
+  {k:'사랑해요',      m:'愛しています',         r:'saranghaeyo',          cat:'表現'},
+  {k:'보고 싶어요',   m:'会いたいです',         r:'bogo sipeoyo',         cat:'表現'},
+  {k:'행복해요',      m:'幸せです',             r:'haengbokhaeyo',        cat:'表現'},
+  {k:'힘들어요',      m:'つらいです',           r:'himdeuleoyo',          cat:'表現'},
+  {k:'신나요',        m:'テンション上がります', r:'sinnayo',              cat:'表現'},
+  {k:'대박',          m:'すごい！／やばい！',   r:'daebak',               cat:'表現'},
+];
+
+// ── WORD QUIZ STATE ──
+let wqQs=[],wqIdx=0,wqSc=0,wqH='';
+function startWQ(){
+  wqIdx=0;wqSc=0;wqQs=rnd(WD).slice(0,10);
+  go('p-wq');renderWQ();
+}
+function renderWQ(){
+  const q=wqQs[wqIdx],tot=wqQs.length;
+  document.getElementById('wq-num').textContent=(wqIdx+1)+' / '+tot;
+  document.getElementById('wq-scr').textContent='スコア: '+wqSc;
+  document.getElementById('wq-pb').style.width=(wqIdx/tot*100)+'%';
+  document.getElementById('wq-fb').textContent='';document.getElementById('wq-fb').className='fb';
+  document.getElementById('wq-next').style.display='none';
+  document.getElementById('wq-text').textContent=q.k;
+  document.getElementById('wq-rom').textContent='('+q.r+')';
+  document.getElementById('wq-cat').textContent=q.cat;
+  wqH=q.k;document.getElementById('spk-wq').classList.remove('on');
+  const pool=WD.filter(x=>x.m!==q.m);
+  const ch=rnd([q,...rnd(pool).slice(0,3)]);
+  const g=document.getElementById('wq-grid');g.innerHTML='';
+  ch.forEach(c=>{
+    const b=document.createElement('button');
+    b.className='cbtn bh';b.textContent=c.m;
+    b.dataset.v=c.m;b.dataset.ok=q.m;
+    b.onclick=()=>ansWQ(b,q);g.appendChild(b);
+  });
+}
+function ansWQ(btn,q){
+  document.querySelectorAll('#wq-grid .cbtn').forEach(b=>{b.disabled=true;if(b.dataset.v===b.dataset.ok)b.classList.add('ok');});
+  const correct=btn.dataset.v===btn.dataset.ok;
+  const card=document.getElementById('wq-card'),fb=document.getElementById('wq-fb');
+  if(correct){
+    btn.classList.add('ok');fb.textContent='✅ 正解！';fb.className='fb ok';wqSc++;
+    document.getElementById('wq-scr').textContent='スコア: '+wqSc;
+    card.classList.add('glowB');setTimeout(()=>card.classList.remove('glowB'),700);
+  }else{
+    btn.classList.add('ng');fb.textContent='❌ 不正解！正解は「'+q.m+'」';
+    fb.className='fb ng';card.classList.add('shake');setTimeout(()=>card.classList.remove('shake'),500);
+  }
+  const nb=document.getElementById('wq-next');
+  nb.style.display='inline-block';
+  nb.textContent=wqIdx+1<wqQs.length?'次の問題 →':'結果を見る 🏆';
+}
+function wqNext(){wqIdx++;wqIdx>=wqQs.length?showWR():renderWQ();}
+function showWR(){
+  go('p-wr');const tot=wqQs.length;
+  document.getElementById('wr-sc').innerHTML=wqSc+'<span> / '+tot+'</span>';
+  const[em,msg]=scoreMsg(wqSc,tot);
+  document.getElementById('wr-em').textContent=em;
+  document.getElementById('wr-msg').textContent=msg;
+  document.getElementById('wr-det').textContent='単語・挨拶クイズ  |  '+wqSc+'/'+tot+' 正解';
+}
+
+// ── SCORE MSG ──
+function scoreMsg(sc,tot){
+  if(sc===tot)return['🏆','完璧！天才かよ！'];
+  if(sc>=7)return['✨','いいね！もう少しで完璧！'];
+  if(sc>=4)return['💪','練習あるのみ！配信で頑張ろう！'];
+  return['😂','大丈夫！これが配信のネタになる！'];
+}
+</script>
+</body>
+</html>
